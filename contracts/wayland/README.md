@@ -1616,6 +1616,13 @@ shown.
 
 **Favorites** are `org.gnome.shell` `favorite-apps` (desktop file ids, in
 order; ids of apps not installed, or hidden from menus, are skipped).
+The shell reads which apps are installed on a worker when it starts, and
+again a few seconds after a reading is used; its UI never waits for that
+reading. Until the first one is done (at login, on a busy spinning disk,
+this can take many seconds), the favorites are shown as listed, windows
+are matched to apps by their app id alone, and app names are their ids;
+the dock, dash and switcher follow as soon as it is done (*Helix's
+choice*; helixdesktop/desktop#309).
 
 - **Dash.** The overview shows, centered at the bottom of the primary
   monitor, the favorites' icons, then (after a gap) the icons of other
