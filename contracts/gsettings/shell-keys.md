@@ -16,16 +16,37 @@ missing key uses the default from the 51.0 table.
 
 | Key | Action |
 |-----|--------|
-| `show-screenshot-ui` | show the screenshot UI (`contracts/dbus/org.gnome.Shell.Screenshot.md`) |
+| `show-screenshot-ui` | show the capture overlay (`contracts/dbus/org.gnome.Shell.Screenshot.md`, "Capture overlay") |
 | `screenshot` | capture every monitor at once |
 | `screenshot-window` | capture the focused window at once |
 
-Captures taken at once flash the captured area and are saved like the
-screenshot UI's: `Screenshot From YYYY-MM-DD HH-MM-SS.png` in the
-`Screenshots` folder of the pictures directory. They do not work while
-the session is locked.
+Helix keeps these keys' GNOME meanings. `screenshot` takes every monitor,
+as in GNOME, rather than the one under the pointer: scripts and people
+coming from GNOME expect the whole desktop from Shift+Print, and the
+monitor under the pointer has its own key below (and
+`helix-screenshot --mode output --active`).
 
-`show-screen-recording-ui` opens the screenshot UI with Record chosen;
+Helix's own keys, in `org.helixdesktop.shell`
+(`contracts/gsettings/org.helixdesktop.shell.md`), on Print with
+modifiers no GNOME 51 key uses:
+
+| Key | Default | Action |
+|-----|---------|--------|
+| `screenshot-region` | none | drag out a region, taken when the drag ends (no toolbar) |
+| `screenshot-pick-window` | `<Ctrl><Alt>Print` | click a window (highlighted under the pointer) to take it |
+| `screenshot-output` | `<Ctrl>Print` | click a monitor (highlighted under the pointer) to take it |
+
+These pick over the frozen screen, as `org.helixdesktop.Screenshot`
+`Capture` does for the modes `region`, `window` and `output`
+(`contracts/dbus/org.helixdesktop.Screenshot.md`).
+
+Captures flash the captured area and are saved like the capture
+overlay's: `Screenshot From YYYY-MM-DD HH-MM-SS.png` in the
+`Screenshots` folder of the pictures directory; they are also copied
+and announced ("After a screenshot the user took"). They do not work
+while the session is locked.
+
+`show-screen-recording-ui` opens the capture overlay with Record chosen;
 recordings are saved as `Screencast From %d %t.webm` in the videos
 directory (`contracts/dbus/org.gnome.Shell.Screencast.md`). While one
 runs, the key stops it.

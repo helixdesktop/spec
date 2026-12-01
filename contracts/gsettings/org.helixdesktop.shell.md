@@ -16,6 +16,10 @@ Path: `/org/helixdesktop/shell/`
 | `critical-banner-ignore-timeout` | `u` | `30` |
 | `app-grid-recent` | `b` | `true` |
 | `allow-tearing` | `b` | `true` |
+| `screenshot-edit-command` | `s` | `''` |
+| `screenshot-region` | `as` | `[]` |
+| `screenshot-pick-window` | `as` | `['<Ctrl><Alt>Print']` |
+| `screenshot-output` | `as` | `['<Ctrl>Print']` |
 
 - `panel-left`, `panel-center`, `panel-right`: the panel's items in each
   zone, in order from left to right (see
@@ -43,6 +47,17 @@ Path: `/org/helixdesktop/shell/`
   vblank, on the DRM backend (see `contracts/wayland/README.md`,
   "Tearing"). The compositor reads it (it watches this schema too) and
   follows changes at the next frame. Off, every frame waits for vblank.
+- `screenshot-edit-command`: the command line the screenshot
+  notification's "Edit with …" button runs
+  (`contracts/dbus/org.gnome.Shell.Screenshot.md`, "After a screenshot
+  the user took"), with the screenshot's file: in place of the first
+  `%f`, `%F`, `%u` or `%U` (as a path; other field codes are dropped),
+  or after the command when it has none. Empty (the default) hides the
+  button. The Screenshot app's preferences set it.
+- `screenshot-region`, `screenshot-pick-window`, `screenshot-output`:
+  accelerators (GTK syntax) of Helix's own screenshot keys
+  (`contracts/gsettings/shell-keys.md`, "Screenshots"). The shell
+  follows changes at once.
 
 Ids of the form `helix:<name>` are Helix's built-in items. Extensions'
 items are `<extension id>/<item id>` (`contracts/extensions/README.md`):

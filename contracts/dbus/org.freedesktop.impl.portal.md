@@ -293,7 +293,7 @@ pick is Helix's own design.
 - `AvailableTargets` is 15 (screen, window, area, active window);
   `version` is 3.
 - With `interactive` true, or `permission_store_checked` false (nobody
-  asked the user yet), the shell's screenshot UI is shown
+  asked the user yet), the shell's capture overlay is shown
   (`org.gnome.Shell.Screenshot.md`), so the user decides what, if
   anything, is captured.
 - Otherwise `target` decides: 1 or absent the whole screen, 2 a window
@@ -304,7 +304,7 @@ pick is Helix's own design.
   with `include_frame` true does (`org.gnome.Shell.Screenshot.md`).
   Clicking where there is no window does nothing; Escape or the secondary
   button cancels (answer 1).
-- Images are saved like the screenshot UI's: in the `Screenshots` folder of
+- Images are saved like the capture overlay's: in the `Screenshots` folder of
   the pictures directory, named `Screenshot From YYYY-MM-DD HH-MM-SS.png`.
 - `PickColor` uses the shell's color picker. Cancelling answers 1.
 - The portal calls `org.gnome.Shell.Screenshot`, which is why its bus name

@@ -231,6 +231,14 @@ code. The choices that users or developers are most likely to notice:
 - **Screenshot callers are restricted** to the portal backend and the
   GNOME Screenshot app; non-interactive portal screenshots ask the user
   unless the frontend says the app's permission was checked.
+- **Screenshots work like Hyprshot's.** The screenshot UI is a capture
+  overlay over the frozen screen (Region, Window and Screen modes, a
+  timer, keyboard-only use), every screenshot the user takes is both
+  saved and copied, and its notification has Show in Files, Copy,
+  Delete and an optional Edit with button. GNOME's keys keep their
+  meanings (Print, Shift+Print, Alt+Print); Helix adds Ctrl+Print (pick
+  a monitor) and Ctrl+Alt+Print (pick a window), and its own
+  `org.helixdesktop.Screenshot` for the Screenshot app.
 - **Portals avoid GNOME's backend.** Interfaces Helix does not serve go
   to the GTK backend, because GNOME's backend needs GNOME Shell and
   stalled apps for 25 seconds when it could not start.

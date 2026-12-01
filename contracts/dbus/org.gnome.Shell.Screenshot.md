@@ -82,7 +82,7 @@ this; Helix's choice:* the error for a cancelled call.)
 **Cursor.** Over the area and point pickers the pointer is a crosshair
 (`wp_cursor_shape_v1` shape `crosshair`), so a corner or pixel can be
 aimed at precisely; the window picker keeps the arrow. When a picker
-closes, the arrow comes back. (The screenshot UI's cursors are below.)
+closes, the arrow comes back. (The capture overlay's cursors are below.)
 
 **Keyboard.** *GNOME does not document this; Helix's choice:* the area
 and point (and window) pickers work without a pointer. The first arrow
@@ -100,69 +100,106 @@ cancel", "Click a window, or arrows and Enter, to capture it · Esc to
 cancel". On the accessibility bus the hint is announced when the picker
 opens and the keys' choice as it changes
 (`contracts/dbus/org.a11y.atspi.md`, "Picking an area or a point").
-- `InteractiveScreenshot()`: shows the screenshot UI (below) and returns
+- `InteractiveScreenshot()`: shows the capture overlay (below) and returns
   `(true, uri)` with the `file://` URI of the saved image, or
   `(false, "")` when the user cancels.
 - `FlashArea(x, y, width, height)`: flashes the rectangle; `width` and
   `height` must be positive.
 
-## Screenshot UI (Helix)
+## Capture overlay (Helix)
 
-Shown by `InteractiveScreenshot` and by the `show-screenshot-ui` and
-`show-screen-recording-ui` keys (`contracts/gsettings/shell-keys.md`). It
-covers every monitor; a toolbar, a rounded panel 40 logical px above the
-bottom of the primary monitor, holds from the left round-cornered icon
-toggles in groups (Helix's own symbols: a selection's corners, a monitor,
-a window; a camera, a video camera; an arrow), the toggle that is on in
+Helix's screenshot UI, along the lines of Hyprshot (helixdesktop/apps#217).
+Shown by `InteractiveScreenshot`, by the `show-screenshot-ui` and
+`show-screen-recording-ui` keys (`contracts/gsettings/shell-keys.md`), by
+the quick settings' Take Screenshot button and by the Screenshot app
+(`org.helixdesktop.Screenshot` `Capture` with `mode` `overlay`, which the
+app grid's Screenshot launches).
+
+**Freeze.** Before it opens, every monitor is captured at once, and the
+overlay shows that still picture: what the user picks is taken from it, so
+menus, tooltips and video are taken as they looked when the key was
+pressed. (A screen that cannot be captured is shown live instead, dimmed.)
+*Helix's choice:* GNOME's UI also freezes; the freeze is cropped (window
+included, as shown).
+
+It covers every monitor. The current mode picks at once: in Region mode
+(the start) a drag selects a region, so Print and a drag are one gesture.
+A toolbar, a rounded panel 40 logical px above the bottom of the first
+monitor, holds from the left round-cornered icon toggles in groups
+(Helix's own symbols: a selection's corners, a window, a monitor; a
+camera, a video camera; an arrow, a stopwatch), the toggle that is on in
 the accent fill, then a large round capture button (a white disc in a
 ring; red while Record is chosen) and a round close button. Under the
-pointer a toggle is lit (Hovered; pressed: Pressed) and a tooltip above
-the toolbar names it and its key ("Area (S)", "Capture (Enter)", "Close
+pointer a button is lit (Hovered; pressed: Pressed) and a tooltip above
+the toolbar names it and its key ("Region (R)", "Capture (Enter)", "Close
 (Esc)"); its key is also its description on the accessibility bus. A
 click acts on release over the button (`components/README.md`, "Hover
 and press"). The buttons:
 
-- three modes, one chosen (S, C, W):
-  - **Area** (the start): dragging with the primary button selects a
+- three modes, one chosen (R or S, W, C):
+  - **Region** (the start): dragging with the primary button selects a
     rectangle on one monitor, which is shown undimmed with the rest
     dimmed, outlined in the accent with eight round white handles (its
     corners and the middles of its edges) and its size in pixels (the
-    monitor's, "1280 × 720") in a small pill under it (above it at the
+    image's, "1280 × 720") in a small pill under it (above it at the
     monitor's bottom). Dragging a handle moves those sides (past the
     opposite side the rectangle flips); dragging inside it moves it,
-    kept on its monitor; dragging elsewhere selects a new one;
-  - **Screen**: every monitor, nothing dimmed;
+    kept on its monitor; dragging elsewhere selects a new one. Capture
+    (Enter) takes it;
   - **Window**: the window under the pointer (topmost of the active
-    workspace's windows) is outlined; clicking one selects it;
+    workspace's windows) is shown undimmed and outlined; clicking one
+    takes it at once;
+  - **Screen**: the monitor under the pointer is outlined in the accent,
+    the others dimmed; clicking one takes it at once;
 
-  in Area mode the arrow keys make, move and (with Ctrl) resize the
+  in Region mode the arrow keys make, move and (with Ctrl) resize the
   rectangle as in the area picker (above); in Window mode they move a
-  point as in the point picker, and the window under it is selected;
+  point as in the point picker, and the window under it is chosen; in
+  Screen mode Right and Down choose the next monitor, Left and Up the one
+  before. Capture takes the keyboard's choice;
 - **Screenshot** / **Record** (V switches): what Capture does. Record is
-  offered only from the keys, not to `InteractiveScreenshot`; Window
-  cannot be recorded (choosing Record leaves Window for Area);
+  offered only from the keys, not to `InteractiveScreenshot` or the app;
+  Window cannot be recorded (choosing Record leaves Window for Region),
+  and neither can a timer be set;
 - **Show Pointer** (P): whether the pointer is in the image or recording
-  (off at the start);
+  (off at the start); from the freeze, the pointer where it was when the
+  overlay opened;
+- **Timer** (T): a menu above the button of "No Timer", "3 Seconds", "5
+  Seconds" and "10 Seconds", the chosen one checked; its button shows the
+  seconds when one is set ("Timer: 3 Seconds" on the accessibility bus).
+  With a timer, Capture closes the overlay and counts down (the countdown
+  of `org.helixdesktop.Screenshot.md`, "Delay"), then captures the chosen
+  region, window rectangle or monitor as it is then (the freeze happens
+  when the countdown ends). The menu takes Up, Down, Home, End, Enter or
+  Space; Escape, Tab or T closes it; a click elsewhere closes it;
+- (hidden until the annotator, helixdesktop/apps#218, exists) **Annotate
+  Before Saving** (A);
 - **Capture** (or **Start Recording**), also Enter or Space: takes the
   screenshot of the selection, or starts recording it
   (`contracts/dbus/org.gnome.Shell.Screencast.md`). It does nothing in
-  Area mode before a rectangle is selected, or in Window mode before a
-  window is.
+  Region mode before a rectangle is selected, or in Window mode before a
+  window is under the pointer or chosen;
 - **Close**: cancels, as Escape.
 
+**Keyboard only.** Tab and Shift+Tab move a focus ring along the
+toolbar's buttons (from Region to Close); Enter or Space acts on the
+focused one (without one, Enter is Capture). Every button also has its
+key, above. On the accessibility bus the toolbar is a `Screenshot` tool
+bar (`contracts/dbus/org.a11y.atspi.md`), and its hint, "R, W, C: region,
+window, screen · V: record · P: pointer · T: timer · Enter: capture ·
+Esc: cancel", is announced when it opens.
+
 The pointer is a crosshair wherever a drag selects a new rectangle (in
-Area mode, and while one is being dragged out, even over the toolbar);
+Region mode, and while one is being dragged out, even over the toolbar);
 over the selection's handles it is the matching resize cursor
 (`nw-resize`, `n-resize`, … `w-resize`), inside the selection `move`
-(also kept while one is dragged); over the toolbar, and in Screen and
-Window modes, the arrow.
+(also kept while one is dragged); over the toolbar, and in Window and
+Screen modes, the arrow.
 
-No hint line is shown (the keys are in the tooltips). Escape or the
-secondary button cancels. The UI is not part of the
-capture. Images are saved as
-`Screenshot From YYYY-MM-DD HH-MM-SS.png` (local time) in a `Screenshots`
-folder inside the pictures directory (as for base names above), which is
-created if needed.
+Escape or the secondary button cancels. The overlay is not part of the
+capture. Images are saved as `Screenshot From YYYY-MM-DD HH-MM-SS.png`
+(local time) in a `Screenshots` folder inside the pictures directory (as
+for base names above), which is created if needed.
 
 ## Picking a window (Helix)
 
@@ -179,14 +216,32 @@ the call fails with `org.freedesktop.DBus.Error.Failed` and the message
 
 ## After a screenshot the user took (Helix)
 
-For screenshots taken in the screenshot UI or with the screenshot keys
-(not for the other methods, which apps call):
+For screenshots taken in the capture overlay, with the screenshot keys or
+through `org.helixdesktop.Screenshot` (not for the other methods here,
+which apps call), unless the caller asked otherwise:
 
-- The image is put on the clipboard as `image/png`, replacing what was
-  there, so it can be pasted at once (X11 apps included).
+- The image is saved, and put on the clipboard as `image/png`,
+  replacing what was there, so it can be pasted at once (X11 apps
+  included). *Helix's choice (Hyprshot's):* always both.
 - A notification says "Screenshot captured" with the body "You can paste
-  the image from the clipboard." Clicking it opens the image with the
-  default application for PNG images; its "Show in Files" button shows the
-  image in the file manager (`org.freedesktop.FileManager1`
-  `ShowItems`), or opens the `Screenshots` folder when there is no file
-  manager service.
+  the image from the clipboard." ("Saved as NAME." when it was not
+  copied). Its icon and, under the text, a preview (fitted in the
+  banner's width, 140 logical px high) show the image. Clicking it
+  (Open) opens the image with the default application for PNG images.
+  Its buttons:
+  - **Show in Files** shows the image in the file manager
+    (`org.freedesktop.FileManager1` `ShowItems`), or opens the
+    `Screenshots` folder when there is no file manager service;
+  - **Copy** puts the image on the clipboard again;
+  - **Delete** moves the file to the trash (deletes it where there is no
+    trash);
+  - **Edit with APP**, when `org.helixdesktop.shell`
+    `screenshot-edit-command` is set
+    (`contracts/gsettings/org.helixdesktop.shell.md`): runs that command
+    with the file. APP is the name of the installed app whose
+    executable the command runs, else the program's file name;
+  - (hidden until the annotator, helixdesktop/apps#218, exists)
+    **Annotate**.
+
+  A screenshot only copied (not saved) is announced without buttons or
+  preview.

@@ -275,14 +275,18 @@ left-to-right layout; actions still reach the control under them.
   named by their names, described `Folder` or `Application` when they are
   one; the selected one selected. A click selects; clicking the selected
   item again opens it, as a double click does.
-- **Screenshot UI**: the area or window to be captured as a label
-  "Selected: W × H" at its place, and a `Screenshot` tool bar: `Area`,
-  `Screen`, `Window`, and (when recording is allowed) `Screenshot` and
-  `Record` as `radio button`s checked as chosen (`Window` insensitive
-  while recording), `Show Pointer` a toggle button, `Capture` (`Start
-  Recording`) and `Close`, each described by its key ("Key: S"). The
-  area, point and window pickers show their hint as a label only:
-  choosing a point or an area needs the pointer.
+- **Capture overlay** (the screenshot UI): the region or window to be
+  captured as a label "Selected: W × H" at its place, and a `Screenshot`
+  tool bar: `Region`, `Window`, `Screen`, and (when recording is
+  allowed) `Screenshot` and `Record` as `radio button`s checked as
+  chosen (`Window` insensitive while recording), `Show Pointer` a toggle
+  button, `Timer: …` (its current delay) a button, expanded while its
+  `Timer` menu is open (a `menu` of `radio menu item`s, the chosen one
+  checked, the keyboard's one focused), `Capture` (`Start Recording`)
+  and `Close`, each described by its key ("Key: R"); the button the
+  keyboard is on (Tab) is focused. Its hint (a label) is announced when
+  it opens. The area, point and window pickers show their hint as a
+  label.
 - **Break screen**: a modal `dialog` named by the break's title, its
   message (announced), the time left as a `timer` ("4:59") and the
   `Delay` and `Skip` buttons.
@@ -375,13 +379,14 @@ are described under "Text fields". Other actions are ignored.
 ## Picking an area or a point
 
 The area, point and window pickers (`SelectArea`, `PickColor`, the
-window pick; `contracts/dbus/org.gnome.Shell.Screenshot.md`) and the
-screenshot UI's Area and Window modes work with the keyboard alone:
+window pick; `contracts/dbus/org.gnome.Shell.Screenshot.md`), the
+capture overlay's Region, Window and Screen modes and the direct picks
+(`contracts/dbus/org.helixdesktop.Screenshot.md`) work with the keyboard alone:
 the arrow keys make and move the area or a point, and Enter picks it.
 The pickers' hint (a label) is announced when they open; what the keys
 picked is a live label, announced as it changes: "Area at 320, 180:
-640 × 360" or "Point at 640, 360" (layout coordinates and size in
-logical pixels).
+640 × 360", "Point at 640, 360" or "Screen at 1280, 0: 1280 × 720"
+(layout coordinates and size in logical pixels).
 
 ## Not covered
 

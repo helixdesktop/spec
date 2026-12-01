@@ -2259,7 +2259,7 @@ holding, from the top:
 
 - **The top row**: the battery's icon and charge in percent (when UPower
   has a battery), then round buttons with symbolic icons at the row's
-  end: **Take Screenshot** (closes the menu and opens the screenshot UI,
+  end: **Take Screenshot** (closes the menu and opens the capture overlay,
   as `show-screenshot-ui`), **Settings** (closes the menu and opens
   helix-settings-app, else gnome-control-center; left out when neither is
   installed), **Lock Screen** (when locking is allowed) and **Power Off /
