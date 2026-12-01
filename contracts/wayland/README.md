@@ -4,7 +4,7 @@ Notes on protocols and usage expected for a GNOME-compatible session under Helix
 
 ## Core expectations
 
-- Standard Wayland protocols sufficient for normal desktop operation (xdg-shell, xdg-decoration, primary selection, etc.).
+- Standard Wayland protocols sufficient for normal desktop operation (xdg-shell, primary selection, etc.). As mutter, Helix does not offer `xdg-decoration` (see "Window frames").
 - `wlr-layer-shell-unstable-v1` (or equivalent) for shell surfaces (panels, notifications, OSD).
 - Mutter/GNOME-specific private protocols are out of scope for initial compatibility; public portals and D-Bus are preferred. The exception is the part of `gtk_shell1` GTK 3 needs (see "GTK shell" below).
 
@@ -584,8 +584,16 @@ fast at first, slowing to the end.
 ## Window frames (Helix)
 
 Like GNOME, Helix draws a frame (title bar) only for X11 windows; Wayland
-apps draw their own decorations. `xdg-decoration` always answers
-client-side (mutter offers no server-side decorations at all).
+apps draw their own frames. As mutter, Helix does not offer
+`xdg-decoration` (`zxdg_decoration_manager_v1`) at all: apps that look
+for it fall back to drawing their own frame, which they move and resize
+with `xdg_toplevel.move` and `resize` (see "Wayland apps moving and resizing
+their windows"). Offering it while drawing nothing would leave windows
+that ask for server-side decorations without any frame: Chromium, for
+one, asks for them for its popups whenever the protocol is offered and
+then draws none itself (helixdesktop/desktop#316). Apps that draw no
+frame of their own without it (e.g. mpv, imv) stay frameless, as on
+GNOME.
 
 An X11 window gets a title bar along its top edge, outside the window's
 own area, unless it asks for none (the Motif `_MOTIF_WM_HINTS` property
