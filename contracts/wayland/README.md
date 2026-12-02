@@ -1480,24 +1480,60 @@ which draws into the game's own frames and needs no layer shell).
 
 ## Shell text fields and the clipboard (Helix)
 
-The shell's own text fields (the launcher's search, the run dialog, the
-prompts' fields, the lock screen's password) use the seat's
-`wl_data_device` clipboard like any client:
+The shell's own text fields are the launcher's search, the run dialog,
+the prompts' fields, an agent's question, the file chooser's fields and
+the lock screen's password. Except for the password fields, they edit
+like GNOME Shell's entries (`StEntry`):
 
-- *GNOME does not document this; Helix's choice:* the fields have no
-  selection and type at their end, so Ctrl+C (or Ctrl+Insert) copies
-  the field's whole text, Ctrl+X (or Shift+Delete) cuts it all, and
-  Ctrl+V (or Shift+Insert) adds the clipboard's text at the end, offered
-  as `text/plain;charset=utf-8`, `UTF8_STRING`, `text/plain` or `STRING`
-  (read in that order of preference).
-- Pasted text is one line: line breaks become spaces, other control
-  characters are dropped.
-- Password fields take a paste but are never copied or cut.
-- A middle click on the surface of the field the keyboard types into
-  pastes the primary selection (`zwp_primary_selection_device_v1`) at
-  the field's end, the same way (a password field takes it too). The
-  fields have no selection of their own, so the shell never sets the
-  primary selection.
+- **Caret.** Left and Right move the caret a character, and by a word
+  with Ctrl. They go the way the arrow points, so they move back
+  through a line that reads right to left. Home and End go to the
+  ends. A word is a run of letters and digits; a word step skips the
+  spaces and punctuation before the word.
+- **Selection.** Shift with any of those keys selects. Ctrl+A selects
+  everything.
+- **Deleting.** Backspace and Delete remove the selection, else the
+  character before or after the caret. With Ctrl, they remove back to
+  the start of the word before the caret, or on to the end of the word
+  after it. Typing replaces the selection.
+- **Drawing.** The caret (2 px wide) is drawn where it is. The selection
+  is highlighted in the accent color at half opacity. A text longer than
+  the field scrolls to keep the caret in view.
+- **Right to left.** Both the caret and the selection follow the text as
+  it is drawn (the Unicode Bidirectional Algorithm), right to left
+  inside Hebrew or Arabic words.
+- **Launcher keys.** In the launcher, Up and Down, Page Up and Page Down
+  move through the results, and Return opens the selected one. Escape
+  leaves an open folder, else closes the launcher. Backspace (or
+  Ctrl+Backspace) in an empty field leaves an open folder. Ctrl+D pins or
+  unpins the selected app.
+- **App grid keys.** While the search is empty, the arrow keys move in
+  the app grid (see "App grid"), as in GNOME. Once something is typed,
+  Left, Right, Home and End are the field's.
+- **Password fields.** They have no caret of their own: they type at
+  their end and Backspace removes the last character.
+- **Input method.** The fields do not go through the input method
+  (desktop#324).
+
+The fields use the seat's `wl_data_device` clipboard like any client.
+The clipboard's text is offered as `text/plain;charset=utf-8`,
+`UTF8_STRING`, `text/plain` or `STRING`, and read in that order of
+preference:
+
+- **Copy, cut and paste.** Ctrl+C (or Ctrl+Insert) copies the selection
+  and Ctrl+X (or Shift+Delete) cuts it; with nothing selected, nothing
+  happens. Ctrl+V (or Shift+Insert) pastes over the selection at the
+  caret, and the caret ends after the pasted text.
+- **Password fields.** They take a paste at their end, but are never
+  copied or cut.
+- **One line.** Pasted text is one line: line breaks become spaces, and
+  other control characters are dropped.
+- **Middle click.** A middle click on the surface of the field the
+  keyboard types into pastes the primary selection
+  (`zwp_primary_selection_device_v1`) at the field's end, the same way.
+  A password field takes it too.
+- *GNOME does not document this; Helix's choice:* the shell never sets
+  the primary selection.
 
 ## Shell dialogs (Helix)
 

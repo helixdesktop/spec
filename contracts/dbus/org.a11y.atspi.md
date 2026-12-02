@@ -350,6 +350,9 @@ prompts' text fields, password fields) offer `Text` and `EditableText`.
   field one `•` per character (`password text` role); the password itself
   is never published. A field turned to "Show" is a `text` holding its
   text.
+- `CaretOffset` and `GetSelection` give the caret and the selection of
+  the fields that have them (`contracts/wayland/README.md`, "Shell text
+  fields and the clipboard"); a password field's caret is at its end.
 - `GetCharacterExtents` and `GetRangeExtents` give each character's box
   as painted: a letter's advance on the line, a password dot's box. A
   field that scrolls keeps the characters before its start to its left.
