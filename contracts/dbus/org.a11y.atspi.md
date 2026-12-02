@@ -282,9 +282,11 @@ left-to-right layout; actions still reach the control under them.
   chosen (`Window` insensitive while recording), `Show Pointer` a toggle
   button, `Timer: …` (its current delay) a button, expanded while its
   `Timer` menu is open (a `menu` of `radio menu item`s, the chosen one
-  checked, the keyboard's one focused), `Capture` (`Start Recording`)
-  and `Close`, each described by its key ("Key: R"); the button the
-  keyboard is on (Tab) is focused. Its hint (a label) is announced when
+  checked, the keyboard's one focused), `Annotate Before Saving` a
+  toggle button (only while the annotator is installed; insensitive
+  while recording), `Capture` (`Start Recording`) and `Close`, each
+  described by its key ("Key: R"); the button the keyboard is on (Tab)
+  is focused. Its hint (a label) is announced when
   it opens. The area, point and window pickers show their hint as a
   label.
 - **Break screen**: a modal `dialog` named by the break's title, its

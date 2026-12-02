@@ -172,8 +172,14 @@ and press"). The buttons:
   region, window rectangle or monitor as it is then (the freeze happens
   when the countdown ends). The menu takes Up, Down, Home, End, Enter or
   Space; Escape, Tab or T closes it; a click elsewhere closes it;
-- (hidden until the annotator, helixdesktop/apps#218, exists) **Annotate
-  Before Saving** (A);
+- **Annotate Before Saving** (A), a toggle (off at the start), offered
+  only while Helix's annotator is installed (the desktop file
+  `org.helixdesktop.Screenshot.Annotator.desktop`, helixdesktop/apps#218)
+  and the screenshot is to be saved; not with Record. With it on,
+  Capture saves the screenshot as usual and opens it in the annotator
+  (launched through that desktop file) instead of copying and
+  announcing it: the annotator's Save writes the annotated image over
+  that file, and its Copy copies it;
 - **Capture** (or **Start Recording**), also Enter or Space: takes the
   screenshot of the selection, or starts recording it
   (`contracts/dbus/org.gnome.Shell.Screencast.md`). It does nothing in
@@ -187,7 +193,9 @@ focused one (without one, Enter is Capture). Every button also has its
 key, above. On the accessibility bus the toolbar is a `Screenshot` tool
 bar (`contracts/dbus/org.a11y.atspi.md`), and its hint, "R, W, C: region,
 window, screen · V: record · P: pointer · T: timer · Enter: capture ·
-Esc: cancel", is announced when it opens.
+Esc: cancel" ("… · T: timer · A: annotate · Enter: capture · Esc:
+cancel" when Annotate Before Saving is offered), is announced when it
+opens.
 
 The pointer is a crosshair wherever a drag selects a new rectangle (in
 Region mode, and while one is being dragged out, even over the toolbar);
@@ -218,7 +226,9 @@ the call fails with `org.freedesktop.DBus.Error.Failed` and the message
 
 For screenshots taken in the capture overlay, with the screenshot keys or
 through `org.helixdesktop.Screenshot` (not for the other methods here,
-which apps call), unless the caller asked otherwise:
+which apps call), unless the caller asked otherwise (or the overlay's
+Annotate Before Saving was on: the image is then saved and opened in the
+annotator, above, and neither copied nor announced):
 
 - The image is saved, and put on the clipboard as `image/png`,
   replacing what was there, so it can be pasted at once (X11 apps
@@ -240,8 +250,10 @@ which apps call), unless the caller asked otherwise:
     (`contracts/gsettings/org.helixdesktop.shell.md`): runs that command
     with the file. APP is the name of the installed app whose
     executable the command runs, else the program's file name;
-  - (hidden until the annotator, helixdesktop/apps#218, exists)
-    **Annotate**.
+  - **Annotate**, while Helix's annotator is installed (the desktop
+    file `org.helixdesktop.Screenshot.Annotator.desktop`,
+    helixdesktop/apps#218): opens the file in the annotator, launched
+    through that desktop file (`helix-screenshot --annotate FILE`).
 
   A screenshot only copied (not saved) is announced without buttons or
   preview.

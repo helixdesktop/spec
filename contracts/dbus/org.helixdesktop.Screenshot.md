@@ -78,7 +78,9 @@ a relative `path`.
    - `overlay`: the capture overlay (`org.gnome.Shell.Screenshot.md`),
      with Show Pointer as `pointer` and its timer set to `delay` (rounded
      up to one of its choices, at most 10 s); its timer counts down
-     after the pick.
+     after the pick. It offers Annotate Before Saving only with `save`
+     (and the annotator installed); chosen, the image is saved and
+     opened in the annotator, and not copied or announced (step 3).
    The hint at the top of the first monitor says how, and the keys work
    as in the area and window pickers: arrows and Enter pick a region or a
    point on a window; for `output`, Right and Down choose the next

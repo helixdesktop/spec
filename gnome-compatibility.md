@@ -235,7 +235,9 @@ code. The choices that users or developers are most likely to notice:
   overlay over the frozen screen (Region, Window and Screen modes, a
   timer, keyboard-only use), every screenshot the user takes is both
   saved and copied, and its notification has Show in Files, Copy,
-  Delete and an optional Edit with button. GNOME's keys keep their
+  Delete, an optional Edit with button and Annotate, which opens Helix's
+  own annotator (helixdesktop/apps#218; also the overlay's Annotate
+  Before Saving, and Open With in Files). GNOME's keys keep their
   meanings (Print, Shift+Print, Alt+Print); Helix adds Ctrl+Print (pick
   a monitor) and Ctrl+Alt+Print (pick a window), and its own
   `org.helixdesktop.Screenshot` for the Screenshot app.
