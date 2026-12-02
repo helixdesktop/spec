@@ -1752,13 +1752,39 @@ light grey), here and wherever the shell shows apps: the dock, the
 overview's dash, the window switcher and the lock screen's notification
 summary. Until an icon has been decoded, nothing is drawn in its place.
 
-- **Order.** `org.gnome.shell app-picker-layout` (`aa{sv}`: one dictionary
-  per page, item id → `{'position': <i>}`; an item id is an app's desktop
-  file id or a folder's id) gives the items' pages and order; items it no
-  longer has are left out, and items it does not list follow at the end,
-  by name. A page holding more than fits spills into the next. The
-  layout is written back (each page's items with positions 0, 1, …)
-  whenever the user rearranges something.
+- **Order.** *GNOME does not document this; Helix's choice* (GNOME Shell
+  keeps whatever `app-picker-layout` holds and appends new apps at the
+  end; Helix does not copy that):
+  - *Alphabetical* (the default, while `org.helixdesktop.shell
+    app-grid-custom-order` is off or missing): the items sort by their
+    shown names, apps and folders (by the folder's name) together,
+    case-insensitive and in the locale's collation order
+    (`g_utf8_collate_key`); where the locale collates by code point (C,
+    POSIX) accents are set aside first, so "Éditeur" still sorts between
+    "Document" and "Files". Ties go by the accents, the case, then the
+    item id. `app-picker-layout` is neither read nor written, so a layout
+    GNOME Shell left behind has no effect.
+  - *Custom* (once the user rearranges in Helix): dropping a dragged
+    icon anywhere (to a new place, into or out of a folder, or making a
+    folder) turns `app-grid-custom-order` on and writes the layout.
+    `org.gnome.shell app-picker-layout` (`aa{sv}`: one dictionary per
+    page, item id → `{'position': <i>}`; an item id is an app's desktop
+    file id or a folder's id) then gives the items' pages and order;
+    items it no longer has are left out. An item it does not list goes
+    before the first item of the layout (pages in order) whose name
+    sorts after its own, on that item's page; after them all, at the end
+    of the last page. The layout is written back (each page's items with
+    positions 0, 1, …) whenever the user rearranges something.
+  - In both, a page holding more than fits spills into the next, the
+    folders of `org.gnome.desktop.app-folders` apply, and the apps in a
+    folder sort by name as above.
+  - **Sort Alphabetically.** A right click on the grid's background (on
+    the launcher but not on an icon, the "Recent" heading or the search
+    field, and with no folder open), or the Menu key (Shift+F10) with
+    nothing selected, opens a menu with "Sort Alphabetically". It turns
+    `app-grid-custom-order` off and resets `app-picker-layout`; the grid
+    is sorted at once and the launcher stays open. While the grid is
+    already alphabetical the entry is shown dimmed.
 - **Pages.** Scrolling, Page Up / Page Down or clicking a dot shows
   another page. A dragged icon held beyond the grid's left or right side
   turns the page that way after 0.7 seconds, and again every 0.9 seconds
@@ -1828,9 +1854,9 @@ GNOME's app grid has no such row; it is a deliberate Helix addition.
 - **Pages.** While the row shows, the first page's grid holds one row
   fewer (at least one); what does not fit moves on to the next pages,
   so every item is still on exactly one page. The page dots stay at the
-  same height on every page. When the row goes away the layout is laid
-  out again from `app-picker-layout`. A layout saved while the row
-  showed (after a rearrangement) is saved as shown.
+  same height on every page. When the row goes away the grid is laid
+  out again (in a custom order, from `app-picker-layout`). A layout
+  saved while the row showed (after a rearrangement) is saved as shown.
 - **Using it.** Its apps work as grid apps: hover, press and launch
   feedback and the focus ring of their own (the same app's grid cell is
   not lit with it), clicking or Return launches, right click, the Menu

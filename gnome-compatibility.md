@@ -176,6 +176,14 @@ code. The choices that users or developers are most likely to notice:
   follows `remember-app-usage`, can be turned off with Helix's own
   `org.helixdesktop.shell app-grid-recent`, and can be cleared from its menu;
   see `contracts/wayland/README.md`, "App grid".
+- **App grid order.** GNOME Shell keeps the grid in whatever
+  `app-picker-layout` holds and adds new apps at the end. Helix's grid is
+  alphabetical (locale-aware, folders by name) until the user rearranges
+  it in Helix (`org.helixdesktop.shell app-grid-custom-order`). A
+  custom order puts new apps at their alphabetical place, and "Sort
+  Alphabetically" in the grid's background menu goes back to sorted.
+  A layout GNOME left behind is ignored; see
+  `contracts/wayland/README.md`, "App grid", "Order" (desktop#321).
 
 - **Layer shell for every client.** GNOME offers no layer shell; Helix
   offers `zwlr_layer_shell_v1` to all clients, so third-party bars, docks

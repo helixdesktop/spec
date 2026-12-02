@@ -15,6 +15,7 @@ Path: `/org/helixdesktop/shell/`
 | `banner-ignore-timeout` | `u` | `10` |
 | `critical-banner-ignore-timeout` | `u` | `30` |
 | `app-grid-recent` | `b` | `true` |
+| `app-grid-custom-order` | `b` | `false` |
 | `allow-tearing` | `b` | `true` |
 | `screenshot-edit-command` | `s` | `''` |
 | `screenshot-region` | `as` | `[]` |
@@ -41,6 +42,14 @@ Path: `/org/helixdesktop/shell/`
   only hides the row, and the recent apps stay recorded while usage is
   remembered. The shell follows changes to either key at once, also
   while the launcher is open.
+- `app-grid-custom-order`: whether the app grid keeps the user's own
+  order from `org.gnome.shell app-picker-layout` (see
+  `contracts/wayland/README.md`, "App grid", "Order"). Off, the grid is
+  alphabetical and a layout GNOME Shell left behind is ignored. The shell
+  turns it on when the user drops a dragged grid icon, and "Sort
+  Alphabetically" turns it off (and resets `app-picker-layout`). It is
+  read each time the launcher opens. Without the key (an older installed
+  schema) the grid stays alphabetical.
 
 - `allow-tearing`: whether a full-screen window that asks for it
   (`wp_tearing_control_v1` `async`) may be shown without waiting for
