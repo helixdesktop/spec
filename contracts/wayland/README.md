@@ -1946,12 +1946,18 @@ in the overview (which has its dash) or the launcher.
   `intellihide` it is hidden unless the pointer is on it. A hidden dock
   with `autohide` shows again when the pointer reaches the screen edge
   (after `show-delay` seconds) and hides `hide-delay` seconds after the
-  pointer leaves it (1.5 seconds after showing if the pointer never comes
-  onto it). While the focused window covers the whole monitor (full
+  pointer leaves it. While the focused window covers the whole monitor (full
   screen) the dock is hidden, and shows at the edge only with
   `autohide-in-fullscreen`. The edge is a strip four logical pixels
   deep along the screen edge, so the pointer need not reach the last
   pixel (while the dock is hidden the strip takes pointer input there).
+  *Helix's choice (desktop#319):* a dock shown from the edge keeps the
+  strip while it is shown, and the pointer on the strip counts as on the
+  dock: a pointer resting at the edge beside the dock keeps it shown, and
+  it hides `hide-delay` seconds after the pointer has left both the strip
+  and the dock (coming back to either first keeps it). While the bar is
+  up the strip leaves the bar's span along the edge to it, so it never
+  takes the bar's input.
   With `require-pressure-to-show` (the default) the pointer's
   unaccelerated motion towards the edge while on the strip
   (`zwp_relative_pointer_v1`, which is not stopped by the edge) is added
