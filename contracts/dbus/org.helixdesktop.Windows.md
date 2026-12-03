@@ -13,12 +13,12 @@ requests or X11 properties) and what Helix decided.
 - Object: `/org/helixdesktop/Windows`
 - `Version` (property, `u`): 1.
 - Callers: processes of the session's user that are not in an app
-  sandbox (Flatpak, snap; detected as for Wayland clients), or any
-  process of the user while `org.gnome.shell development-tools` is true
-  (GNOME Shell's rule for `org.gnome.Shell.Introspect` and Looking
-  Glass). Others get `org.freedesktop.DBus.Error.AccessDenied`.
-  `development-tools` defaults to true in GNOME's schema, so by default
-  sandboxed apps of the user may look too, as in GNOME.
+  sandbox (Flatpak, snap; detected as for Wayland clients). Others get
+  `org.freedesktop.DBus.Error.AccessDenied`. Unlike GNOME Shell's rule
+  for `org.gnome.Shell.Introspect`, `org.gnome.shell development-tools`
+  does not let sandboxed apps in (helixdesktop/desktop#337): it defaults
+  to true, so GNOME's rule would let every sandboxed app list the user's
+  windows and their titles.
 - Never exposed: window contents (pixels) and the clipboard. Titles are.
 
 ## Answers

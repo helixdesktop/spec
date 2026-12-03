@@ -45,7 +45,8 @@ panels, GNOME apps and command-line tools work against Helix:
   `Eval` always refused), `org.gnome.Shell.Screenshot`,
   `org.gnome.Shell.Screencast`, `org.gnome.Shell.Extensions` (listing and
   the extension keys only, see below), `org.gnome.Shell.Introspect`
-  (running apps and windows, with GNOME's `development-tools` gate), search providers
+  (running apps and windows; sandboxed apps are always refused, even with
+  `development-tools` on), search providers
   (`org.gnome.Shell.SearchProvider2`), `org.gnome.ScreenSaver`.
 - Mutter: `DisplayConfig` (monitor layout, scaling, rotation, colour
   modes, colour profiles, night light gamma, backlight including DDC/CI,

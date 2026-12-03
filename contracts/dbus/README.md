@@ -76,7 +76,7 @@ refuse callers inside an app sandbox). `org.helixdesktop.Agent1` and
 `org.helixdesktop.AgentAccess1` (Agent Access, `contracts/agent-access/`)
 refuse sandboxed callers and run their own policy check.
 `org.helixdesktop.Windows` and `org.gnome.Shell.Introspect` refuse
-sandboxed callers unless `org.gnome.shell development-tools` is on, and
+sandboxed callers (whatever `org.gnome.shell development-tools` says), and
 `org.helixdesktop.WindowPick` answers only the compositor.
 
 ## Notes

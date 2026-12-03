@@ -11,11 +11,11 @@ sharing tools).
   the connection that owns `org.gnome.Shell`; Helix's shell does too)
 - Object: `/org/gnome/Shell/Introspect`
 - `version`: 3
-- Callers (as GNOME Shell): processes of the user outside an app sandbox,
-  or any of the user's processes while `org.gnome.shell
-  development-tools` is true (its default). Others get
-  `org.freedesktop.DBus.Error.AccessDenied`. GNOME also lets a caller on
-  its allow list in through; Helix has none.
+- Callers: processes of the user outside an app sandbox. Others get
+  `org.freedesktop.DBus.Error.AccessDenied`. GNOME Shell also lets any of
+  the user's processes in while `org.gnome.shell development-tools` is
+  true (its default), and a caller on its allow list; Helix does neither,
+  so sandboxed apps are always refused (helixdesktop/desktop#337).
 
 ## GetWindows
 

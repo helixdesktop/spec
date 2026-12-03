@@ -37,11 +37,11 @@ Keys not covered elsewhere:
 - `always-show-log-out`: no effect; Helix's Power menu always has
   "Log Out…" (unless `org.gnome.desktop.lockdown disable-log-out`).
 - `command-history`: see `contracts/wayland/README.md`, "Run a command".
-- `development-tools`: when true (GNOME's default), sandboxed apps of the
-  user may also call `org.gnome.Shell.Introspect` and
-  `org.helixdesktop.Windows` (`contracts/dbus/org.helixdesktop.Windows.md`);
-  when false only unsandboxed ones may. Helix has no Looking Glass and no
-  `Eval`, so the key does nothing else.
+- `development-tools`: kept for compatibility; Helix does not read it.
+  In GNOME it lets sandboxed apps call `org.gnome.Shell.Introspect`;
+  Helix refuses them there and on `org.helixdesktop.Windows` whatever it
+  says (helixdesktop/desktop#337). Helix has no Looking Glass and no
+  `Eval`.
 
 ### Welcome dialog
 
