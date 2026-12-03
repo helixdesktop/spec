@@ -183,11 +183,12 @@ no other way to say a dialog is modal, so Helix offers it as mutter does:
 `gtk_surface1.request_focus` with an activation token is an
 `xdg_activation_v1` activation with it, and `present` (or
 `request_focus` without a valid token) makes the window want attention
-(see "Windows wanting attention"). `titlebar_gesture` (version 5: GTK then
-leaves double, middle and right clicks on its own title bars to the
-compositor) does what `action-double-click-titlebar`,
-`action-right-click-titlebar` and `action-middle-click-titlebar` say, as a
-click on Helix's own title bars does; unknown gestures are ignored.
+unless its app has the focused window (see "Windows wanting
+attention"). `titlebar_gesture` (version 5: GTK then leaves double,
+middle and right clicks on its own title bars to the compositor) does
+what `action-double-click-titlebar`, `action-right-click-titlebar` and
+`action-middle-click-titlebar` say, as a click on Helix's own title bars
+does; unknown gestures are ignored.
 Version 6 adds no requests (surface offsets, `wl_surface.offset`, are
 Smithay's). `set_a11y_properties` (version 7) keeps the window's
 accessibility bus name and toplevel object path for
@@ -1204,8 +1205,12 @@ how it completes) is not documented here; this one is Helix's.
 A window wants attention when:
 
 - it asks to be activated (`xdg_activation_v1`, or GTK's
-  `gtk_surface1.request_focus` with a token) and Helix does not grant it.
-  Helix grants a token only if it is younger than 10 seconds and either
+  `gtk_surface1.request_focus` with a token, or `present` without one)
+  and Helix does not grant it. As mutter's user-time rule, a token has no
+  fixed lifetime. Whether it may take focus is decided first when it is
+  made, then again when it is used.
+
+  When it is made, a token is granted only if either:
   - the shell made it: every app the shell launches (app grid, dash,
     dock, launcher, run dialog, desktop actions) gets a fresh token as its
     startup notification id (`XDG_ACTIVATION_TOKEN`/`DESKTOP_STARTUP_ID`
@@ -1220,10 +1225,32 @@ A window wants attention when:
     input went to a surface of the asking client, and `set_surface` named
     a surface of that client (as mutter checks).
 
-  Every other token (no serial, serial 0, an older serial, another
-  client's input, no surface) only makes the window want attention; focus
-  stays where it is. New windows are not affected: they get focus at
-  their initial commit as `focus-new-windows` says, whatever they ask;
+  When it is used, a granted token takes focus unless either:
+  - since it was made, the user pressed a key or button, or touched, in
+    a surface of an app that is neither the one that made the token (the
+    shell, for its launches, so clicks in the dock or the launcher don't
+    count) nor the one whose window it activates. X11 apps, which share
+    Xwayland's client, are told apart by their process (`_NET_WM_PID`)
+    where it is known; or
+  - it is two minutes old or more (*Helix's choice*; mutter has no cap).
+
+  A slow app's first window, mapped long after the launch, still gets
+  focus if the user did nothing elsewhere in between. A token is used
+  up by the first activation with it.
+
+  *Focused app:* a request is granted even without a good token (or with
+  none) when the window with keyboard focus belongs to the same client as
+  the window asking to be activated. This covers Chromium and Electron
+  moving between their own windows, and mirrors the X11 rule below.
+
+  Every other request (no token, an unknown or used token, an expired
+  one, one followed by input in another app, one not for the latest
+  press, or one asked for from another client's surface) only makes the
+  window want attention, and focus stays where it is. The compositor
+  logs each refusal at INFO with its reason and the window's app id.
+
+  New windows are not affected: they get focus at their initial commit as
+  `focus-new-windows` says, whatever they ask;
 - an X11 window sets the urgency flag of its `WM_HINTS` (and stops
   wanting it when it clears the flag);
 - an X11 client asks to add, remove or toggle
@@ -1234,15 +1261,18 @@ A window wants attention when:
   Helix grants it when the message says it comes from a pager (source 2,
   as `wmctrl -a` and `xdotool windowactivate` send), or when it names
   the window that has keyboard focus as the client's currently active
-  window (an app moving between its own windows); a granted request
+  window, or the focused window is an X11 window of the same known
+  process (an app moving between its own windows); a granted request
   focuses and raises the window. It is granted too when the window's
   `_NET_STARTUP_ID`, or else its client leader's (`WM_CLIENT_LEADER`;
   GTK 3 sets it there when a running app presents a window for a new
   launch), is a token Helix grants, such as the shell's for an app it
   launched or woke: the X11 counterpart of activating with that token,
-  which it uses up. *Helix's choice:* the request's
-  timestamp is not compared with the user's latest input (mutter's
-  check), so other requests only make the window want attention.
+  which it uses up, by the same rule as a Wayland token (no input in
+  another app since it was made, two minutes at most). *Helix's choice:*
+  the request's X timestamp is not compared with the user's latest input
+  (mutter's check); the token's user-time rule takes its place, so other
+  requests only make the window want attention.
 
 A window with keyboard focus never wants attention, and one stops when it
 gets focus or closes. While a window wants it:
