@@ -1243,6 +1243,22 @@ A window wants attention when:
   the window asking to be activated. This covers Chromium and Electron
   moving between their own windows, and mirrors the X11 rule below.
 
+  *After a drop:* a drop is a user interaction with the app that takes
+  it, though the user's latest press went to the drag's source. When a
+  drag ends with a drop its target took (`wl_data_device.drop` on a
+  Wayland client that accepted the offer, or `XdndDrop` on an X11 window
+  that took the drag), that app's next request to activate one of its
+  windows is granted whatever its token says (one naming the drag's
+  `wl_data_device.enter` serial, its own last press, or no serial; no
+  token at all; for an X11 app, a `_NET_ACTIVE_WINDOW` or startup id
+  activation of the window dropped on, or of another window of its known
+  process), if it comes within 5 s of the drop (*Helix's choice*).
+  It ends at the app's first activation request, or at the next key
+  press, button press or touch anywhere. Helix doesn't focus the drop
+  target by itself: an app that doesn't ask keeps things as they are
+  (GNOME doesn't move focus on a drop either). Such a grant is logged at
+  debug level ("after a drop").
+
   Every other request (no token, an unknown or used token, an expired
   one, one followed by input in another app, one not for the latest
   press, or one asked for from another client's surface) only makes the
@@ -1269,7 +1285,9 @@ A window wants attention when:
   launch), is a token Helix grants, such as the shell's for an app it
   launched or woke: the X11 counterpart of activating with that token,
   which it uses up, by the same rule as a Wayland token (no input in
-  another app since it was made, two minutes at most). *Helix's choice:*
+  another app since it was made, two minutes at most). A request from
+  the app just dropped on is granted too, as *After a drop* above.
+  *Helix's choice:*
   the request's X timestamp is not compared with the user's latest input
   (mutter's check); the token's user-time rule takes its place, so other
   requests only make the window want attention.
