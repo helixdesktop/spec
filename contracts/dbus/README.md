@@ -18,6 +18,7 @@ Initial public contracts extracted for GNOME 51 compatibility.
 - `org.gnome.Shell.Screencast.xml` — screen recording (served by the shell)
 - `org.gnome.Shell.xml` — shell control (overview, OSD, accelerators)
 - `org.gnome.Shell.Screenshot.xml` — screenshots, area selection, color picking (served by the shell)
+- `org.gnome.Shell.Introspect.xml` — running apps and their windows (served by the shell)
 - `org.gnome.Shell.Extensions.xml` — listing and switching GNOME Shell extensions, which Helix does not run (served by the shell)
 - `org.kde.StatusNotifierWatcher.xml`, `org.kde.StatusNotifierItem.xml`, `com.canonical.dbusmenu.xml` — apps' status icons and their menus (the watcher is served by the shell; items and menus by apps), notes in `org.kde.StatusNotifierItem.md`
 - `org.gnome.ScreenSaver.xml` — lock state and locking
@@ -33,6 +34,7 @@ Initial public contracts extracted for GNOME 51 compatibility.
 - `org.helixdesktop.ScreenEffects.xml` — Helix-private: grayscale for screen time limits (served by the compositor)
 - `org.helixdesktop.ClickType.xml` — Helix-private: the dwell click type (served by the compositor; described in `contracts/gsettings/a11y-mouse.md`)
 - `org.helixdesktop.ScreenCastChooser.xml`, `org.helixdesktop.ScreenCastState.xml` — Helix-private: the shell asks what to share; the compositor says whether sharing is on
+- `org.helixdesktop.Windows.xml`, `org.helixdesktop.WindowPick.xml` — Helix-private: the live windows for `helixctl` (served by the compositor), and the pick the compositor asks the shell for
 - `org.gnome.SettingsDaemon.Color.xml` — Night Light state (served by the shell)
 - `org.freedesktop.IBus.xml` — the part of IBus Helix's shell calls as the input method; not implemented by Helix
 - `org.mpris.MediaPlayer2.Player.xml` — the part of MPRIS Helix calls on media players (playback keys); not implemented by Helix
@@ -49,7 +51,8 @@ Behavioral notes that XML cannot express live in companion `.md` files
 `org.gnome.Mutter.ScreenCast.md`, `org.helixdesktop.ScreenCastChooser.md`,
 `org.gnome.SettingsDaemon.Color.md`, `org.freedesktop.GeoClue2.Agent.md`,
 `org.gnome.evolution.dataserver.md`, `org.freedesktop.NetworkManager.SecretAgent.md`, `org.bluez.Agent1.md`,
-`org.bluez.obex.md`, `org.freedesktop.a11y.KeyboardMonitor.md`).
+`org.bluez.obex.md`, `org.freedesktop.a11y.KeyboardMonitor.md`,
+`org.helixdesktop.Windows.md`, `org.gnome.Shell.Introspect.md`).
 
 ## The shell's two connections
 
@@ -72,6 +75,9 @@ well: `GrabAccelerator(s)` and `UngrabAccelerator(s)` (`org.gnome.Shell.md`),
 refuse callers inside an app sandbox). `org.helixdesktop.Agent1` and
 `org.helixdesktop.AgentAccess1` (Agent Access, `contracts/agent-access/`)
 refuse sandboxed callers and run their own policy check.
+`org.helixdesktop.Windows` and `org.gnome.Shell.Introspect` refuse
+sandboxed callers unless `org.gnome.shell development-tools` is on, and
+`org.helixdesktop.WindowPick` answers only the compositor.
 
 ## Notes
 

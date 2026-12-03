@@ -44,7 +44,8 @@ panels, GNOME apps and command-line tools work against Helix:
 - Shell: `org.gnome.Shell` (accelerator grabs, OSD, overview state;
   `Eval` always refused), `org.gnome.Shell.Screenshot`,
   `org.gnome.Shell.Screencast`, `org.gnome.Shell.Extensions` (listing and
-  the extension keys only, see below), search providers
+  the extension keys only, see below), `org.gnome.Shell.Introspect`
+  (running apps and windows, with GNOME's `development-tools` gate), search providers
   (`org.gnome.Shell.SearchProvider2`), `org.gnome.ScreenSaver`.
 - Mutter: `DisplayConfig` (monitor layout, scaling, rotation, colour
   modes, colour profiles, night light gamma, backlight including DDC/CI,
@@ -249,6 +250,10 @@ code. The choices that users or developers are most likely to notice:
   meanings (Print, Shift+Print, Alt+Print); Helix adds Ctrl+Print (pick
   a monitor) and Ctrl+Alt+Print (pick a window), and its own
   `org.helixdesktop.Screenshot` for the Screenshot app.
+- **`helixctl` inspects windows.** Instead of Looking Glass, Helix has a
+  command-line window inspector (`org.helixdesktop.Windows`): each
+  window's Wayland requests or X11 properties, and Helix's decisions
+  (frame, placement, allowed moves and why), with a click-to-pick.
 - **Portals avoid GNOME's backend.** Interfaces Helix does not serve go
   to the GTK backend, because GNOME's backend needs GNOME Shell and
   stalled apps for 25 seconds when it could not start.

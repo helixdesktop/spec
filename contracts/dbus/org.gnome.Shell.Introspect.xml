@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.gnome.Shell.Introspect — GNOME Shell 51's view of running apps and
+  their windows (gnome-shell data/dbus-interfaces/org.gnome.Shell.Introspect.xml),
+  version 3. Served by the shell (bus name org.gnome.Shell.Introspect,
+  object /org/gnome/Shell/Introspect). Notes in org.gnome.Shell.Introspect.md.
+-->
+<node>
+  <interface name="org.gnome.Shell.Introspect">
+    <signal name="RunningApplicationsChanged"/>
+    <signal name="WindowsChanged"/>
+    <method name="GetRunningApplications">
+      <arg name="apps" direction="out" type="a{sa{sv}}"/>
+    </method>
+    <method name="GetWindows">
+      <arg name="windows" direction="out" type="a{ta{sv}}"/>
+    </method>
+    <property name="AnimationsEnabled" type="b" access="read"/>
+    <property name="ScreenSize" type="(ii)" access="read"/>
+    <property name="version" type="u" access="read"/>
+  </interface>
+</node>

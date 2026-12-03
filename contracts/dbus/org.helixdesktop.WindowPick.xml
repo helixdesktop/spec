@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  org.helixdesktop.WindowPick — Helix-private (CC0). The user points at a
+  window to inspect. Served by the shell at /org/gnome/Shell/Screenshot;
+  called only by the compositor, for org.helixdesktop.Windows.PickWindow.
+  Behavior notes in org.helixdesktop.Windows.md ("Picking").
+-->
+<node>
+  <interface name="org.helixdesktop.WindowPick">
+    <method name="PickPoint">
+      <arg type="i" name="x" direction="out"/>
+      <arg type="i" name="y" direction="out"/>
+    </method>
+  </interface>
+</node>

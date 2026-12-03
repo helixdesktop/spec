@@ -1,0 +1,118 @@
+# org.helixdesktop.Windows — behavioral notes (Helix)
+
+Companion to `org.helixdesktop.Windows.xml` and
+`org.helixdesktop.WindowPick.xml`. Helix-private: the compositor's live
+view of every window, for `helixctl` (`helixctl(1)`,
+helixdesktop/desktop#314) and other tools that need to find out why a
+window behaves as it does. It shows what each app asked for (its Wayland
+requests or X11 properties) and what Helix decided.
+
+## Bus name, object and callers
+
+- Bus name: `org.helixdesktop.Windows` (owned by the compositor)
+- Object: `/org/helixdesktop/Windows`
+- `Version` (property, `u`): 1.
+- Callers: processes of the session's user that are not in an app
+  sandbox (Flatpak, snap; detected as for Wayland clients), or any
+  process of the user while `org.gnome.shell development-tools` is true
+  (GNOME Shell's rule for `org.gnome.Shell.Introspect` and Looking
+  Glass). Others get `org.freedesktop.DBus.Error.AccessDenied`.
+  `development-tools` defaults to true in GNOME's schema, so by default
+  sandboxed apps of the user may look too, as in GNOME.
+- Never exposed: window contents (pixels) and the clipboard. Titles are.
+
+## Answers
+
+Every method but `PickWindow` returns a JSON document as a string. Keys
+are only ever added (a client ignores keys it does not know); a value
+that is not known is `null`. Sizes are `[width, height]`; rectangles are
+`{ "x", "y", "width", "height" }` in layout (logical) coordinates unless
+named `physical_*`. X window ids are strings, `"0x…"`.
+
+- `ListWindows`: an array of window objects, topmost first, including
+  windows the shell does not list (override-redirect menus and tooltips,
+  splash screens).
+- `GetWindow(id)`: one window object; an unknown id fails with
+  `org.freedesktop.DBus.Error.Failed` ("no window …").
+- `GetActiveWindow`: the focused window's object, or `null`.
+- `ListOutputs`: an array of `{ name, description, geometry, scale,
+  transform, mode: { width, height, refresh_mhz }, primary }`.
+- `ListWorkspaces`: `{ count, active }`.
+- `GetCompositor`: `{ version, backend ("drm", "nested" or "headless"),
+  x11_window_manager ("helix", "smithay" or null when Xwayland is not
+  running), x11_window_manager_selected (which one runs when Xwayland
+  starts: "helix" with HELIX_XWM=helix), xwayland_display, xwayland_scale }`.
+
+### Window ids
+
+A window's id is the id the shell's window list (`helix_window_list_v1`)
+gives it. Windows the shell does not list get ids from the same counter
+when first seen, and keep them if they become listed. Ids are not reused
+within a session.
+
+### The window object
+
+| Key | Meaning |
+|-----|---------|
+| `id`, `title`, `app_id` | Identity (X11: `app_id` is `WM_CLASS`'s class) |
+| `desktop_file` | The app's desktop file id, matched as the shell matches it (`<app_id>.desktop` ignoring case, then `StartupWMClass`, then X11 `WM_CLASS`'s instance), or null |
+| `pid`, `sandboxed` | The client's process and whether it is in an app sandbox (null: unknown). X11's `pid` is `_NET_WM_PID`, the app's word |
+| `kind` | `"wayland"` or `"x11"` |
+| `listed`, `unlisted_because` | Whether the shell lists it (window list, switcher, overview), and if not why |
+| `parent`, `modal` | Its parent's id (xdg_toplevel parent or `WM_TRANSIENT_FOR`), and whether it is modal |
+| `geometry`, `physical_geometry`, `output`, `scale` | Where it is, on which monitor at which scale |
+| `workspace` | The workspace index, or `"all"` |
+| `stacking` | 0 is the top |
+| `shown`, `focused`, `minimized`, `on_other_workspace` | State |
+| `taken_over` | `"maximized"`, `"fullscreen"`, `"tiled_left"`, `"tiled_right"` or null |
+| `always_on_top`, `wants_attention` | State |
+| `frame` | `{ drawn_by: "helix" / "client" / "none", title_bar_height, why }` |
+| `actions` | `move`, `resize`, `window_menu`: each `{ allowed, ways, why_not }` |
+| `inhibitors` | `{ idle, shortcuts, xwayland_keyboard_grab }` |
+| `activations` | The latest (at most 8, at most an hour old) requests to focus it: `{ by, result, ms_ago }`; `by` is e.g. `xdg_activation_v1`, `gtk_surface1.present`, `_NET_ACTIVE_WINDOW`, `the shell` |
+| `icon` | Where its icon comes from (`xdg_toplevel_icon_v1`, `_NET_WM_ICON`) and its sizes, or null |
+| `surface` | `{ id, buffer_size, buffer_scale, buffer_transform, preferred_fractional_scale, viewport, subsurfaces, popups, commits, last_commit_ms_ago, frame_callbacks_pending }` |
+| `wayland` | Wayland windows: `{ decoration, parent, dialog, min_size, max_size, window_geometry, initial_configure_sent, last_configure, last_acked, configures_unacked, states, capabilities, tag }` |
+| `x11` | X11 windows: see below |
+
+`wayland.decoration` is always `{ protocol: null, requested: null, mode:
+"client_side" }`: Helix offers no xdg-decoration (as mutter).
+
+`x11` has `window`, `window_manager` (`"helix"` or `"smithay"`),
+`override_redirect`, `managed`, `mapped`, `wm_class` (`[instance,
+class]`), `wm_transient_for`, `net_wm_pid`, `net_wm_window_type` (atom
+names), `net_wm_state` (atom names), `wm_normal_hints` (`{ position,
+size, min_size, max_size, size_increment, base_size, aspect,
+win_gravity }`), `motif_wm_hints` (`{ flags, functions, decorations,
+input_mode, status }`), `wm_protocols` (atom names), `net_startup_id`,
+`wm_hints` (`{ input, urgent, initial_state }`), `gtk_frame_extents`,
+`requested_geometry` (the last ConfigureRequest's), and with Helix's own
+window manager `sync_request` (`{ counter, timed_out }`).
+
+These are the values the window manager keeps, as the app last wrote
+them; the compositor never waits for the X server to answer. Smithay's
+window manager keeps fewer: its `net_wm_window_type` is the one type it
+chose, its `net_wm_state` is what it tracks, its `wm_protocols` tells
+only `WM_TAKE_FOCUS` and `_NET_WM_SYNC_REQUEST`, and its
+`motif_wm_hints` only `functions` and `decorations`.
+
+## Picking
+
+`PickWindow` returns the id of the window the user points at. The
+compositor asks the shell, which serves `org.helixdesktop.WindowPick` at
+`/org/gnome/Shell/Screenshot` (bus name `org.gnome.Shell`) and answers
+only the owner of `org.helixdesktop.Windows`. The shell shows its window
+picker ("Click a window, or arrows and Enter, to inspect it · Esc to
+cancel"): a click or tap picks the point under it; the arrow keys move a
+point and Enter picks it; Escape or a right click cancels. `PickPoint`
+returns the point in layout coordinates, and the compositor answers with
+the topmost window there (a window's frame counts as the window).
+
+Errors (`org.freedesktop.DBus.Error.Failed`): "Operation was cancelled";
+"another selection is in progress" (a screenshot pick or another inspect
+pick is open); "no window at x,y". Without the shell, `NotSupported`.
+
+## Logging
+
+With `RUST_LOG=helix_comp::windows=debug` in the compositor's environment,
+each window's object is logged when it is mapped.
