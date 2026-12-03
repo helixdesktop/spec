@@ -662,11 +662,24 @@ while maximized); on a button it shows the button pressed while the
 finger is on it, and acts only if the finger lifts on it (a touch
 cancelled first, by a touch gesture or the session locking, does
 nothing). A finger landing on a frame while another moves or resizes a
-window is ignored. There is no touch counterpart of the middle and right
-clicks yet (a long press for the window menu:
-helixdesktop/desktop#299). *GNOME does not document this; Helix's
-choice:* the 20 pixels (GTK's double-click distance, 5, times four for a
-finger).
+window is ignored.
+
+A **long press** on the title bar is the touch counterpart of the right
+click, as GTK's `GtkGestureLongPress` on its own header bars and
+mutter's frames: a finger held there for 500 ms (GTK's
+`gtk-long-press-time` default; no GNOME setting changes it) without
+lifting or moving more than `org.gnome.desktop.peripherals.mouse
+drag-threshold` logical pixels on either axis does
+`action-right-click-titlebar`, so the window menu (the default) opens at
+the finger. From then on the finger moves the window no more, and its
+lifting does nothing, nor counts as a tap toward a double tap. A finger
+that moves past the threshold first is dragging the window and opens no
+menu; one lifted sooner is a tap. The window menu then works by touch as
+the shell's other menus do: a tap on an entry chooses it, a tap beside
+the menu closes it, choosing nothing (helixdesktop/desktop#299). There
+is no touch counterpart of the middle click. *GNOME does not document
+this; Helix's choice:* the 20 pixels (GTK's double-click distance, 5,
+times four for a finger).
 
 `ScreenshotWindow` with `include_frame` true includes the title bar.
 
