@@ -117,11 +117,13 @@ input_mode, status }`), `wm_protocols` (atom names), `net_startup_id`,
 window manager `sync_request` (`{ counter, timed_out }`).
 
 These are the values the window manager keeps, as the app last wrote
-them; the compositor never waits for the X server to answer. Smithay's
-window manager keeps fewer: its `net_wm_window_type` is the one type it
-chose, its `net_wm_state` is what it tracks, its `wm_protocols` tells
-only `WM_TAKE_FOCUS` and `_NET_WM_SYNC_REQUEST`, and its
-`motif_wm_hints` only `functions` and `decorations`.
+them, with either window manager; the compositor never waits for the X
+server to answer. `net_wm_window_type` and `wm_protocols` are the whole
+lists in the app's order, and `motif_wm_hints` all five words. Atoms
+are named without asking the X server: one the window manager has no
+name for is `"atom N"` (its number). Helix's own window manager keeps in
+`net_wm_state` only the states it acts on; Smithay's keeps every state
+the app set before mapping, plus those set since.
 
 ## Picking
 
