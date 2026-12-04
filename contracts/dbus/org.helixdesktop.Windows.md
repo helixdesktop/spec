@@ -11,7 +11,8 @@ requests or X11 properties) and what Helix decided.
 
 - Bus name: `org.helixdesktop.Windows` (owned by the compositor)
 - Object: `/org/helixdesktop/Windows`
-- `Version` (property, `u`): 1.
+- `Version` (property, `u`): 2 (2 added `Watch`, `Unwatch` and
+  `WindowChanged`).
 - Callers: processes of the session's user that are not in an app
   sandbox (Flatpak, snap; detected as for Wayland clients). Others get
   `org.freedesktop.DBus.Error.AccessDenied`. Unlike GNOME Shell's rule
@@ -57,6 +58,7 @@ within a session.
 | `id`, `title`, `app_id` | Identity (X11: `app_id` is `WM_CLASS`'s class) |
 | `desktop_file` | The app's desktop file id, matched as the shell matches it (`<app_id>.desktop` ignoring case, then `StartupWMClass`, then X11 `WM_CLASS`'s instance), or null |
 | `pid`, `sandboxed` | The client's process and whether it is in an app sandbox (null: unknown). X11's `pid` is `_NET_WM_PID`, the app's word |
+| `sandboxed_app_id` | A sandboxed client's app id: a Flatpak's (`/.flatpak-info` `[Application]` `name`) or a snap's name (its AppArmor label `snap.<name>.<app>`); null outside a sandbox or when it can't be told. GNOME's `sandboxed-app-id` (`org.gnome.Shell.Introspect`) |
 | `kind` | `"wayland"` or `"x11"` |
 | `listed`, `unlisted_because` | Whether the shell lists it (window list, switcher, overview), and if not why |
 | `parent`, `modal` | Its parent's id (xdg_toplevel parent or `WM_TRANSIENT_FOR`), and whether it is modal |
@@ -124,6 +126,39 @@ are named without asking the X server: one the window manager has no
 name for is `"atom N"` (its number). Helix's own window manager keeps in
 `net_wm_state` only the states it acts on; Smithay's keeps every state
 the app set before mapping, plus those set since.
+
+## Watching
+
+`Watch(id)` subscribes the caller to `WindowChanged(id)` for window
+`id`, or with 0 for every window (then also when one appears or goes
+away). Calls add up; `Unwatch` drops them all, and so does leaving the
+bus. One caller may watch at most 256 windows one by one
+(`org.freedesktop.DBus.Error.LimitsExceeded`; 0 watches them all).
+`Watch` is for the same callers as the rest; `Unwatch` is for anyone (it
+only drops the caller's own watches).
+
+`WindowChanged(u id)`: window `id`'s object changed, apart from the keys
+that change all the time (`surface.commits`,
+`surface.frame_callbacks_pending`, and every `*ms_ago`), or the window
+appeared or went away (then `GetWindow` fails). A new `wayland.requests`
+entry is a change. The signal carries no window data; ask `GetWindow`.
+
+- **Unicast.** The signal is sent to each watcher alone (with a
+  destination), never broadcast. Window ids and when windows change are
+  not for sandboxed apps (helixdesktop/desktop#337), and a broadcast
+  signal reaches anyone with a match rule; a unicast one reaches only its
+  destination.
+- **Rate.** The compositor looks only while someone watches, every 50 ms:
+  at most 20 signals a second per window, changes in between coalesced.
+  It compares the watched windows' objects with what they were, so every
+  change is caught whatever its source (the client's requests, X11
+  properties, Helix's moves, focus, stacking, workspaces).
+- **No missed change.** When `Watch` returns, the compositor has noted how
+  the watched windows are, so a change after that is told; a client calls
+  `Watch` and then `GetWindow`.
+
+`helixctl --watch` uses it, and asks every `--interval` with a compositor
+without `Watch` (`Version` 1) or with `--all`.
 
 ## Picking
 

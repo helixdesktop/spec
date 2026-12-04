@@ -31,6 +31,13 @@
     <method name="GetCompositor">
       <arg type="s" name="compositor" direction="out"/>
     </method>
+    <method name="Watch">
+      <arg type="u" name="id" direction="in"/>
+    </method>
+    <method name="Unwatch"/>
+    <signal name="WindowChanged">
+      <arg type="u" name="id"/>
+    </signal>
     <property name="Version" type="u" access="read"/>
   </interface>
 </node>

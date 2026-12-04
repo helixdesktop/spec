@@ -34,8 +34,13 @@ Each window has:
 | `width`, `height` | `u` | Its size |
 | `title` | `s` | Left out when it has none |
 | `wm-class` | `s` | X11: `WM_CLASS`'s class; Wayland: the app id. Left out when empty |
+| `sandboxed-app-id` | `s` | A sandboxed app's id: a Flatpak's (`/.flatpak-info` `[Application]` `name`, as xdg-desktop-portal reads it) or a snap's name (from its AppArmor label `snap.<name>.<app>`, as mutter reads it). Left out outside a sandbox |
 
-GNOME also gives `sandboxed-app-id` for Flatpak apps; Helix does not yet.
+`sandboxed-app-id` is the window object's `sandboxed_app_id`
+(`org.helixdesktop.Windows`). For an X11 window it is looked up through
+`_NET_WM_PID`, the app's word (mutter asks the X server with XRes
+instead); an X11 app in a Flatpak gives its PID inside the sandbox, which
+usually matches no sandboxed process, so it is often left out.
 
 ## GetRunningApplications
 
