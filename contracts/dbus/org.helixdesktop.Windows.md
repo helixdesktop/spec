@@ -72,11 +72,38 @@ within a session.
 | `activations` | The latest (at most 8, at most an hour old) requests to focus it: `{ by, result, ms_ago }`; `by` is e.g. `xdg_activation_v1`, `gtk_surface1.present`, `_NET_ACTIVE_WINDOW`, `the shell` |
 | `icon` | Where its icon comes from (`xdg_toplevel_icon_v1`, `_NET_WM_ICON`) and its sizes, or null |
 | `surface` | `{ id, buffer_size, buffer_scale, buffer_transform, preferred_fractional_scale, viewport, subsurfaces, popups, commits, last_commit_ms_ago, frame_callbacks_pending }` |
-| `wayland` | Wayland windows: `{ decoration, parent, dialog, min_size, max_size, window_geometry, initial_configure_sent, last_configure, last_acked, configures_unacked, states, capabilities, tag }` |
+| `wayland` | Wayland windows: `{ decoration, parent, dialog, min_size, max_size, window_geometry, initial_configure_sent, last_configure, last_acked, configures_unacked, states, capabilities, tag, requests }` |
 | `x11` | X11 windows: see below |
 
 `wayland.decoration` is always `{ protocol: null, requested: null, mode:
 "client_side" }`: Helix offers no xdg-decoration (as mutter).
+
+`wayland.requests` is the window's latest (at most 16) `xdg_toplevel`
+and `gtk_surface1` requests, oldest first, each `{ seq, ms_ago, request,
+args, result, why }` (helixdesktop/desktop#334):
+
+- `seq` counts the window's logged requests from 0, so a watcher can tell
+  new entries from ones it has seen.
+- `request` is the protocol's name, e.g. `xdg_toplevel.set_maximized`,
+  `xdg_toplevel.resize`, `gtk_surface1.present`. Logged: `move`,
+  `resize`, `set_maximized`, `unset_maximized`, `set_fullscreen`,
+  `unset_fullscreen`, `set_minimized`, `show_window_menu`, `set_parent`,
+  `set_min_size` and `set_max_size` of `xdg_toplevel`; `set_modal`,
+  `unset_modal`, `present`, `request_focus` and `titlebar_gesture` of
+  `gtk_surface1`. The sizes are double-buffered, so they are logged when
+  a commit changes them. Titles and `set_app_id` are not logged.
+- `args` has the arguments that tell: `serial`, `edges`
+  (`bottom_right`, ...), `width`/`height`, `parent` (the parent's window
+  id, or null), `output` (whether one was named), `x`/`y`, `startup_id`
+  (whether one was given), `gesture` (`double_click`, `right_click`,
+  `middle_click`).
+- `result` is `granted` (done as asked), `applied` (taken as the
+  window's state), `ignored` or `refused` (an activation refused: the
+  window wants attention); `why` says why, or how it was granted (a
+  pointer or touch grab, the focused app's own window), else null.
+
+The log is kept cheaply: a fixed ring per window holding compact values,
+put into words only when asked for.
 
 `x11` has `window`, `window_manager` (`"helix"` or `"smithay"`),
 `override_redirect`, `managed`, `mapped`, `wm_class` (`[instance,
