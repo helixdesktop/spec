@@ -246,6 +246,13 @@ Apps start with the session through autostart files: desktop files
 Application Autostart Specification). A file in an earlier directory hides
 files of the same name in later ones.
 
+`Exec` is split into arguments as GLib's `g_shell_parse_argv` splits it,
+which is what GNOME does: besides the Desktop Entry Specification's double
+quotes (where `\` escapes only `"`, `` ` ``, `$`, `\` and a newline),
+single quotes are taken literally and a `\` outside quotes escapes the
+next character. Distributions' own entries rely on this (Ubuntu's
+`sh -c '…'` lines, helixdesktop/desktop#347). Field codes are dropped.
+
 GNOME adds keys to these files (not in the freedesktop.org
 specifications), among them:
 

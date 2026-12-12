@@ -161,9 +161,12 @@ from `:0` to `:32`; when all are taken it tries `:33` to `:99` in turn.
 
 **X authorization.** As mutter does, Xwayland runs with `-auth` and a
 random MIT-MAGIC-COOKIE-1 (16 bytes from the kernel), kept in
-`$XDG_RUNTIME_DIR/.helix-Xwaylandauth.<compositor pid>` (mode 0600, two
+`$XDG_RUNTIME_DIR/xauth_helix-Xwayland.<compositor pid>` (mode 0600, two
 entries: `FamilyLocal` with the host name and `FamilyWild`, both for the
-display number). Only clients with the cookie may connect. The session
+display number). The name starts with `xauth_` because snapd's `x11`
+interface lets confined snaps read only a few names there (`xauth_*`,
+mutter's own and `.Xauthority`; helixdesktop/desktop#346). Only clients
+with the cookie may connect. The session
 gets `XAUTHORITY` (the file) through `Setenv`, before `DISPLAY`, and so
 does the compositor's `--command`. Xwayland listens only on its socket in
 `/tmp/.X11-unix` (*Helix's choice:* no abstract socket, which any process
